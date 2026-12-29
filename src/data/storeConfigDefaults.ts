@@ -1,13 +1,14 @@
 import { StoreConfig, HubRecord } from '../types';
 import { HOTLINKED_IMAGES } from './mockData';
+import { withBaseUrl } from '../lib/assetPath';
 
-const appLogoImg = '/images/store/frutgo_app_logo_1786091530331.jpg';
-const doorstepDeliveryImg = '/images/store/frutgo_doorstep_delivery_1797494612822.jpg';
-const mangoHarvestImg = '/images/store/frutgo_mango_harvest_1797494613471.jpg';
-const saladBowlImg = '/images/store/frutgo_salad_bowl_1797494613780.jpg';
-const orchardHarvestBannerImg = '/images/store/orchard_harvest_banner_1797581595879.jpg';
-const rubyPomegranateImg = '/images/store/ruby_pomegranate_crate_1797581596605.jpg';
-const exoticHamperImg = '/images/store/exotic_fruit_hamper_1797581597430.jpg';
+const appLogoImg = withBaseUrl('/images/store/frutgo_app_logo_1786091530331.jpg');
+const doorstepDeliveryImg = withBaseUrl('/images/store/frutgo_doorstep_delivery_1797494612822.jpg');
+const mangoHarvestImg = withBaseUrl('/images/store/frutgo_mango_harvest_1797494613471.jpg');
+const saladBowlImg = withBaseUrl('/images/store/frutgo_salad_bowl_1797494613780.jpg');
+const orchardHarvestBannerImg = withBaseUrl('/images/store/orchard_harvest_banner_1797581595879.jpg');
+const rubyPomegranateImg = withBaseUrl('/images/store/ruby_pomegranate_crate_1797581596605.jpg');
+const exoticHamperImg = withBaseUrl('/images/store/exotic_fruit_hamper_1797581597430.jpg');
 
 export const DEFAULT_HUB_SEEDS: HubRecord[] = [
   { name: 'perundurai, TN', kmlFilename: 'perundurai_6km.kml', kmlPointCount: 100, isActive: true },

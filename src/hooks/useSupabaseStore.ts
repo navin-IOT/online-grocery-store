@@ -13,19 +13,64 @@ import {
 } from '../types';
 import { DEFAULT_STORE_CONFIG } from '../data/storeConfigDefaults';
 import { supabase, isSupabaseConfigured, supabaseConfigError } from '../lib/supabase';
+import { withBaseUrl } from '../lib/assetPath';
 
 function mergeStoreConfig(partial?: Partial<StoreConfig> | null): StoreConfig {
   if (!partial) return DEFAULT_STORE_CONFIG;
+  const brand = { ...DEFAULT_STORE_CONFIG.brand, ...(partial.brand || {}) };
+  brand.logoImage = withBaseUrl(brand.logoImage);
+
+  const splash = { ...DEFAULT_STORE_CONFIG.splash, ...(partial.splash || {}) };
+  splash.backgroundImage = withBaseUrl(splash.backgroundImage);
+  splash.logoImage = withBaseUrl(splash.logoImage);
+
+  const rawSlides =
+    Array.isArray(partial.hero?.slides) && partial.hero.slides.length > 0
+      ? partial.hero.slides
+      : DEFAULT_STORE_CONFIG.hero.slides;
+
+  const saladPlan = { ...DEFAULT_STORE_CONFIG.saladPlan, ...(partial.saladPlan || {}) };
+  saladPlan.bannerImage = withBaseUrl(saladPlan.bannerImage);
+
+  const schedules = {
+    ...DEFAULT_STORE_CONFIG.schedules,
+    ...(partial.schedules || {}),
+    deliverySlots:
+      Array.isArray(partial.schedules?.deliverySlots) &&
+      partial.schedules.deliverySlots.length > 0
+        ? partial.schedules.deliverySlots
+        : DEFAULT_STORE_CONFIG.schedules.deliverySlots,
+  };
+
+  const homeSections = {
+    ...DEFAULT_STORE_CONFIG.homeSections,
+    ...(partial.homeSections || {}),
+    categoryLabels:
+      Array.isArray(partial.homeSections?.categoryLabels) &&
+      partial.homeSections.categoryLabels.length > 0
+        ? partial.homeSections.categoryLabels
+        : DEFAULT_STORE_CONFIG.homeSections.categoryLabels,
+    trustSignals:
+      Array.isArray(partial.homeSections?.trustSignals) &&
+      partial.homeSections.trustSignals.length > 0
+        ? partial.homeSections.trustSignals
+        : DEFAULT_STORE_CONFIG.homeSections.trustSignals,
+  };
+  homeSections.checkoutMapPreviewImage = withBaseUrl(homeSections.checkoutMapPreviewImage);
+
+  const rawStages =
+    Array.isArray(partial.orchardJourney?.stages) &&
+    partial.orchardJourney.stages.length > 0
+      ? partial.orchardJourney.stages
+      : DEFAULT_STORE_CONFIG.orchardJourney.stages;
+
   return {
-    brand: { ...DEFAULT_STORE_CONFIG.brand, ...(partial.brand || {}) },
-    splash: { ...DEFAULT_STORE_CONFIG.splash, ...(partial.splash || {}) },
+    brand,
+    splash,
     hero: {
       ...DEFAULT_STORE_CONFIG.hero,
       ...(partial.hero || {}),
-      slides:
-        Array.isArray(partial.hero?.slides) && partial.hero.slides.length > 0
-          ? partial.hero.slides
-          : DEFAULT_STORE_CONFIG.hero.slides,
+      slides: rawSlides.map((s) => ({ ...s, image: withBaseUrl(s.image) })),
     },
     ticker: {
       ...DEFAULT_STORE_CONFIG.ticker,
@@ -34,38 +79,13 @@ function mergeStoreConfig(partial?: Partial<StoreConfig> | null): StoreConfig {
         ? partial.ticker.items
         : DEFAULT_STORE_CONFIG.ticker.items,
     },
-    saladPlan: { ...DEFAULT_STORE_CONFIG.saladPlan, ...(partial.saladPlan || {}) },
-    schedules: {
-      ...DEFAULT_STORE_CONFIG.schedules,
-      ...(partial.schedules || {}),
-      deliverySlots:
-        Array.isArray(partial.schedules?.deliverySlots) &&
-        partial.schedules.deliverySlots.length > 0
-          ? partial.schedules.deliverySlots
-          : DEFAULT_STORE_CONFIG.schedules.deliverySlots,
-    },
-    homeSections: {
-      ...DEFAULT_STORE_CONFIG.homeSections,
-      ...(partial.homeSections || {}),
-      categoryLabels:
-        Array.isArray(partial.homeSections?.categoryLabels) &&
-        partial.homeSections.categoryLabels.length > 0
-          ? partial.homeSections.categoryLabels
-          : DEFAULT_STORE_CONFIG.homeSections.categoryLabels,
-      trustSignals:
-        Array.isArray(partial.homeSections?.trustSignals) &&
-        partial.homeSections.trustSignals.length > 0
-          ? partial.homeSections.trustSignals
-          : DEFAULT_STORE_CONFIG.homeSections.trustSignals,
-    },
+    saladPlan,
+    schedules,
+    homeSections,
     orchardJourney: {
       ...DEFAULT_STORE_CONFIG.orchardJourney,
       ...(partial.orchardJourney || {}),
-      stages:
-        Array.isArray(partial.orchardJourney?.stages) &&
-        partial.orchardJourney.stages.length > 0
-          ? partial.orchardJourney.stages
-          : DEFAULT_STORE_CONFIG.orchardJourney.stages,
+      stages: rawStages.map((st) => ({ ...st, image: withBaseUrl(st.image) })),
     },
   };
 }
@@ -84,8 +104,10 @@ function mapProductFromRow(row: Record<string, any>): Product {
     inStock: Boolean(row.in_stock),
     stockCount: Number(row.stock_count ?? 0),
     sku: row.sku,
-    image: row.image,
-    gallery: Array.isArray(row.gallery) ? row.gallery : undefined,
+    image: withBaseUrl(row.image) || '',
+    gallery: Array.isArray(row.gallery)
+      ? row.gallery.map((g: string) => withBaseUrl(g) || g)
+      : undefined,
     tag: row.tag ?? undefined,
     tagTa: row.tag_ta ?? undefined,
     description: row.description ?? undefined,
@@ -202,7 +224,7 @@ function mapAssignmentFromRow(row: Record<string, any>): DriverAssignment {
     estimatedMinutes: Number(row.estimated_minutes),
     earningsPotential: Number(row.earnings_potential ?? 0),
     isExpress: Boolean(row.is_express),
-    image: row.image,
+    image: withBaseUrl(row.image) || '',
     locationLink: row.location_link ?? undefined,
     status: row.status,
   };

@@ -13,8 +13,38 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
+  Info,
+  X,
+  Copy,
+  Check,
+  Truck,
 } from 'lucide-react';
 import { AppLogo } from '../common/AppLogo';
+
+interface DemoAccountInfo {
+  role: UserRole;
+  roleLabel: string;
+  fullName: string;
+  email: string;
+  password: string;
+}
+
+const DEMO_ACCOUNTS: DemoAccountInfo[] = [
+  {
+    role: 'admin',
+    roleLabel: 'Admin',
+    fullName: 'NAVIN S',
+    email: 'navinesec63@gmail.com',
+    password: 'admin@123',
+  },
+  {
+    role: 'driver',
+    roleLabel: 'Delivery Partner',
+    fullName: 'driver',
+    email: 'driver@frutgo.in',
+    password: 'driver@123',
+  },
+];
 
 export type AuthPortalTarget = 'admin' | 'driver' | 'storefront';
 
@@ -75,6 +105,23 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
   const [pincode, setPincode] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
+  const [showDemoModal, setShowDemoModal] = useState(false);
+  const [copiedField, setCopiedField] = useState<string | null>(null);
+
+  const handleCopyField = (key: string, value: string) => {
+    navigator.clipboard?.writeText(value).catch(() => {});
+    setCopiedField(key);
+    window.setTimeout(() => setCopiedField(null), 1600);
+  };
+
+  const handleUseDemoAccount = (acct: DemoAccountInfo) => {
+    setAuthMode('login');
+    setEmail(acct.email);
+    setPassword(acct.password);
+    setErrorMsg('');
+    setShowDemoModal(false);
+    showToast(`${acct.roleLabel} demo credentials filled.`, 'info');
+  };
 
   // GPS Location checking for customer registration
   const defaultHub = currentLocation || hubs[0] || 'Express Delivery Hub';
@@ -484,8 +531,148 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
           >
             ← Back to Storefront
           </button>
+
+          {authMode === 'login' && (
+            <button
+              type="button"
+              onClick={() => setShowDemoModal(true)}
+              className="w-full py-2 px-3 rounded-xl border border-[#e5e2e1] bg-[#f6f3f2] hover:bg-emerald-50 hover:border-[#006a3b]/40 text-[#3f4941] hover:text-[#006a3b] text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <Info className="w-3.5 h-3.5" />
+              <span>Demo Login Info</span>
+            </button>
+          )}
         </form>
       </div>
+
+      {/* Demo Accounts Info Popup */}
+      {showDemoModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4"
+          onClick={() => setShowDemoModal(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="demo-accounts-title"
+        >
+          <div
+            className="bg-white rounded-3xl border border-[#e5e2e1] shadow-2xl max-w-md w-full overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-gradient-to-r from-[#006a3b] to-[#268451] px-5 py-4 text-white flex items-center justify-between">
+              <div>
+                <h3 id="demo-accounts-title" className="text-sm font-extrabold">
+                  Demo Login Accounts
+                </h3>
+                <p className="text-[11px] text-emerald-100">
+                  Accounts from your Supabase profiles table
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowDemoModal(false)}
+                aria-label="Close popup"
+                className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-3 max-h-[65dvh] overflow-y-auto">
+              {DEMO_ACCOUNTS.map((acct) => {
+                const isAdmin = acct.role === 'admin';
+                const emailKey = `${acct.email}-email`;
+                const passKey = `${acct.email}-pass`;
+                return (
+                  <div
+                    key={acct.email}
+                    className="p-3.5 rounded-2xl border border-[#e5e2e1] bg-[#fcf9f8] space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div
+                          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                            isAdmin
+                              ? 'bg-[#006a3b]/10 text-[#006a3b]'
+                              : 'bg-[#fb7800]/10 text-[#fb7800]'
+                          }`}
+                        >
+                          {isAdmin ? (
+                            <ShieldCheck className="w-4 h-4" />
+                          ) : (
+                            <Truck className="w-4 h-4" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-extrabold text-[#1c1b1b] truncate">
+                            {acct.fullName}
+                          </p>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-[#6f7a70]">
+                            {acct.roleLabel}
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleUseDemoAccount(acct)}
+                        className="px-3 py-1.5 rounded-lg bg-[#006a3b] hover:bg-[#268451] text-white text-[11px] font-bold shrink-0 cursor-pointer transition-colors"
+                      >
+                        Use Credentials
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-[68px_1fr_auto] items-center gap-2 text-[11px] bg-white border border-[#e5e2e1] rounded-xl px-2.5 py-2">
+                      <span className="font-bold text-[#6f7a70]">Login ID</span>
+                      <span className="font-mono text-[#1c1b1b] truncate">{acct.email}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyField(emailKey, acct.email)}
+                        aria-label={`Copy ${acct.email}`}
+                        className="p-1 rounded-md hover:bg-[#f6f3f2] text-[#6f7a70] hover:text-[#006a3b] cursor-pointer"
+                      >
+                        {copiedField === emailKey ? (
+                          <Check className="w-3.5 h-3.5 text-[#006a3b]" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-[68px_1fr_auto] items-center gap-2 text-[11px] bg-white border border-[#e5e2e1] rounded-xl px-2.5 py-2">
+                      <span className="font-bold text-[#6f7a70]">Password</span>
+                      <span className="font-mono text-[#1c1b1b] truncate">{acct.password}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyField(passKey, acct.password)}
+                        aria-label={`Copy ${acct.roleLabel} password`}
+                        className="p-1 rounded-md hover:bg-[#f6f3f2] text-[#6f7a70] hover:text-[#006a3b] cursor-pointer"
+                      >
+                        {copiedField === passKey ? (
+                          <Check className="w-3.5 h-3.5 text-[#006a3b]" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+
+              <p className="text-[11px] text-[#6f7a70] text-center px-1">
+                Demo credentials for testing — make sure matching passwords are set in Supabase Auth and change them before production.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => setShowDemoModal(false)}
+                className="w-full py-2.5 rounded-xl bg-[#f6f3f2] hover:bg-[#e5e2e1] text-[#1c1b1b] text-xs font-bold cursor-pointer transition-colors"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

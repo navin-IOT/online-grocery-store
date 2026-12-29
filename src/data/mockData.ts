@@ -1,59 +1,60 @@
 import { Product, SavedAddress, OrderHistoryItem, CustomerReview, DriverAssignment, DeliveryPartner, SalesReportData, SaladSubscription } from '../types';
+import { withBaseUrl } from '../lib/assetPath';
 
-const ORCHARD_HARVEST_BANNER_URL = '/images/store/orchard_harvest_banner_1797581595879.jpg';
-const RUBY_POMEGRANATE_URL = '/images/store/ruby_pomegranate_crate_1797581596605.jpg';
-const EXOTIC_HAMPER_URL = '/images/store/exotic_fruit_hamper_1797581597430.jpg';
+const ORCHARD_HARVEST_BANNER_URL = withBaseUrl('/images/store/orchard_harvest_banner_1797581595879.jpg');
+const RUBY_POMEGRANATE_URL = withBaseUrl('/images/store/ruby_pomegranate_crate_1797581596605.jpg');
+const EXOTIC_HAMPER_URL = withBaseUrl('/images/store/exotic_fruit_hamper_1797581597430.jpg');
 
 export const HOTLINKED_IMAGES = {
   // Mangoes
-  alphonsoMangoesMain: '/images/catalog/bannerMango.jpg',
-  alphonsoMangoesDetail: '/images/catalog/alphonsoMangoesDetail.jpg',
-  mangoSliceThumb: '/images/catalog/mangoSliceThumb.jpg',
-  mangoBasketThumb: '/images/catalog/mangoBasketThumb.jpg',
-  mangoBoxThumb: '/images/catalog/mangoBoxThumb.jpg',
-  featuredMango: '/images/catalog/bannerMango.jpg',
-  bannerMango: '/images/catalog/bannerMango.jpg',
+  alphonsoMangoesMain: withBaseUrl('/images/catalog/bannerMango.jpg'),
+  alphonsoMangoesDetail: withBaseUrl('/images/catalog/alphonsoMangoesDetail.jpg'),
+  mangoSliceThumb: withBaseUrl('/images/catalog/mangoSliceThumb.jpg'),
+  mangoBasketThumb: withBaseUrl('/images/catalog/mangoBasketThumb.jpg'),
+  mangoBoxThumb: withBaseUrl('/images/catalog/mangoBoxThumb.jpg'),
+  featuredMango: withBaseUrl('/images/catalog/bannerMango.jpg'),
+  bannerMango: withBaseUrl('/images/catalog/bannerMango.jpg'),
 
   // Apples
-  shimlaApplesMain: '/images/catalog/shimlaApplesMain.jpg',
-  shimlaApplesGrid: '/images/catalog/shimlaApplesGrid.jpg',
-  honeycrispApples: '/images/catalog/shimlaApplesGrid.jpg',
+  shimlaApplesMain: withBaseUrl('/images/catalog/shimlaApplesMain.jpg'),
+  shimlaApplesGrid: withBaseUrl('/images/catalog/shimlaApplesGrid.jpg'),
+  honeycrispApples: withBaseUrl('/images/catalog/shimlaApplesGrid.jpg'),
 
   // Grapes
-  greenGrapesMain: '/images/catalog/greenGrapesMain.jpg',
-  greenGrapesGrid: '/images/catalog/greenGrapesGrid.jpg',
-  blackGrapes: '/images/catalog/blackGrapes.jpg',
+  greenGrapesMain: withBaseUrl('/images/catalog/greenGrapesMain.jpg'),
+  greenGrapesGrid: withBaseUrl('/images/catalog/greenGrapesGrid.jpg'),
+  blackGrapes: withBaseUrl('/images/catalog/blackGrapes.jpg'),
 
   // Citrus & Berries
-  citrusMix: '/images/catalog/citrusMix.jpg',
-  mahabaleshwarBerries: '/images/catalog/mahabaleshwarBerries.jpg',
-  bannerBerries: '/images/catalog/bannerBerries.jpg',
+  citrusMix: withBaseUrl('/images/catalog/citrusMix.jpg'),
+  mahabaleshwarBerries: withBaseUrl('/images/catalog/mahabaleshwarBerries.jpg'),
+  bannerBerries: withBaseUrl('/images/catalog/bannerBerries.jpg'),
 
   // Vegetables
-  babySpinach: '/images/catalog/babySpinach.jpg',
-  registerHeroCrate: '/images/catalog/registerHeroCrate.jpg',
+  babySpinach: withBaseUrl('/images/catalog/babySpinach.jpg'),
+  registerHeroCrate: withBaseUrl('/images/catalog/registerHeroCrate.jpg'),
 
   // User Avatars & Map Assets
-  customerServiceAvatar: '/images/catalog/customerServiceAvatar.jpg',
-  adminUserAvatar: '/images/catalog/adminUserAvatar.jpg',
-  alexFarmerAvatar: '/images/catalog/alexFarmerAvatar.jpg',
-  driverPartnerAvatar: '/images/catalog/driverPartnerAvatar.jpg',
-  driverMarusAvatar: '/images/catalog/driverMarusAvatar.jpg',
-  customerEleanorAvatar: '/images/catalog/customerEleanorAvatar.jpg',
+  customerServiceAvatar: withBaseUrl('/images/catalog/customerServiceAvatar.jpg'),
+  adminUserAvatar: withBaseUrl('/images/catalog/adminUserAvatar.jpg'),
+  alexFarmerAvatar: withBaseUrl('/images/catalog/alexFarmerAvatar.jpg'),
+  driverPartnerAvatar: withBaseUrl('/images/catalog/driverPartnerAvatar.jpg'),
+  driverMarusAvatar: withBaseUrl('/images/catalog/driverMarusAvatar.jpg'),
+  customerEleanorAvatar: withBaseUrl('/images/catalog/customerEleanorAvatar.jpg'),
 
   // Maps
-  mapSanFrancisco: '/images/catalog/mapSanFrancisco.jpg',
-  mapOrderTracking: '/images/catalog/mapOrderTracking.jpg',
-  mapSmallThumb: '/images/catalog/mapSmallThumb.jpg',
-  mapRouteMission: '/images/catalog/mapRouteMission.jpg',
-  mapDriverRoute: '/images/catalog/mapDriverRoute.jpg',
+  mapSanFrancisco: withBaseUrl('/images/catalog/mapSanFrancisco.jpg'),
+  mapOrderTracking: withBaseUrl('/images/catalog/mapOrderTracking.jpg'),
+  mapSmallThumb: withBaseUrl('/images/catalog/mapSmallThumb.jpg'),
+  mapRouteMission: withBaseUrl('/images/catalog/mapRouteMission.jpg'),
+  mapDriverRoute: withBaseUrl('/images/catalog/mapDriverRoute.jpg'),
 
   // Driver Crate items & Bespoke Editorial Assets
-  crateVeg: '/images/catalog/crateVeg.jpg',
-  breadHoney: '/images/catalog/breadHoney.jpg',
-  fruitBowl: '/images/catalog/fruitBowl.jpg',
-  crateGreenLeafy: '/images/catalog/crateGreenLeafy.jpg',
-  crateCitrus: '/images/catalog/crateCitrus.jpg',
+  crateVeg: withBaseUrl('/images/catalog/crateVeg.jpg'),
+  breadHoney: withBaseUrl('/images/catalog/breadHoney.jpg'),
+  fruitBowl: withBaseUrl('/images/catalog/fruitBowl.jpg'),
+  crateGreenLeafy: withBaseUrl('/images/catalog/crateGreenLeafy.jpg'),
+  crateCitrus: withBaseUrl('/images/catalog/crateCitrus.jpg'),
   orchardHarvestBanner: ORCHARD_HARVEST_BANNER_URL,
   rubyPomegranate: RUBY_POMEGRANATE_URL,
   exoticHamper: EXOTIC_HAMPER_URL,

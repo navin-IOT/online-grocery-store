@@ -4,12 +4,12 @@
   "description": "Order fresh organic fruits and daily produce delivered fast to your doorstep with FrutGo.",
   "icons": [
     {
-      "src": "/logo.jpg",
+      "src": "./logo.jpg",
       "type": "image/jpeg",
       "sizes": "192x192 512x512"
     }
   ],
-  "start_url": "/",
+  "start_url": "./",
   "background_color": "#ffffff",
   "theme_color": "#006a3b",
   "display": "standalone",
