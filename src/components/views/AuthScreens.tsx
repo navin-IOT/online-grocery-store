@@ -20,6 +20,13 @@ import {
   Truck,
 } from 'lucide-react';
 import { AppLogo } from '../common/AppLogo';
+import {
+  DeliveryZoneMapModal,
+  PERUNDURAI_HUB,
+  calculateDistanceKm,
+  formatGpsCoordinates,
+  parseGpsCoordinates,
+} from '../common/DeliveryZoneMapModal';
 
 interface DemoAccountInfo {
   role: UserRole;
@@ -124,21 +131,70 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
   };
 
   // GPS Location checking for customer registration
-  const defaultHub = currentLocation || hubs[0] || 'Express Delivery Hub';
-  const [gpsInput, setGpsInput] = useState('11.4568° N, 77.7224° E');
+  const defaultHub = PERUNDURAI_HUB.name;
+  const [gpsInput, setGpsInput] = useState(
+    formatGpsCoordinates(PERUNDURAI_HUB.lat, PERUNDURAI_HUB.lng)
+  );
   const [isLocationVerified, setIsLocationVerified] = useState(false);
-  const [verifiedHubName, setVerifiedHubName] = useState(defaultHub);
+  const [verifiedHubName, setVerifiedHubName] = useState<string>(defaultHub);
+  const [showMapPicker, setShowMapPicker] = useState(false);
 
-  const handleVerifyLocation = () => {
-    if (!gpsInput.trim()) {
-      setErrorMsg('Please enter valid GPS coordinates (e.g. 11.4568° N, 77.7224° E)');
+  const handleVerifyLocation = (overrideInput?: string) => {
+    const raw = (overrideInput ?? gpsInput).trim();
+    if (!raw) {
+      setIsLocationVerified(false);
+      setErrorMsg('Please enter valid GPS coordinates (e.g. 11.2750° N, 77.5830° E)');
       return;
     }
-    const activeHub = currentLocation || hubs[0] || 'Express Delivery Hub';
+
+    const coords = parseGpsCoordinates(raw);
+    if (!coords) {
+      setIsLocationVerified(false);
+      setErrorMsg(
+        'Invalid coordinate format. Use e.g. 11.2750° N, 77.5830° E or pin your location on the map.'
+      );
+      return;
+    }
+
+    const distKm = calculateDistanceKm(
+      coords.lat,
+      coords.lng,
+      PERUNDURAI_HUB.lat,
+      PERUNDURAI_HUB.lng
+    );
+
+    if (distKm > PERUNDURAI_HUB.maxRadiusKm) {
+      setIsLocationVerified(false);
+      const msg = `Selected location is ${distKm.toFixed(2)} km away from ${PERUNDURAI_HUB.name} (outside the ${PERUNDURAI_HUB.maxRadiusKm} km delivery radius).`;
+      setErrorMsg(msg);
+      showToast(msg, 'warning');
+      return;
+    }
+
     setErrorMsg('');
     setIsLocationVerified(true);
-    setVerifiedHubName(activeHub);
-    showToast(`Location verified inside ${activeHub} delivery range.`, 'success');
+    setVerifiedHubName(PERUNDURAI_HUB.name);
+    showToast(
+      `Location verified (${distKm.toFixed(2)} km from ${PERUNDURAI_HUB.name} hub).`,
+      'success'
+    );
+  };
+
+  const handleMapConfirm = (coords: {
+    lat: number;
+    lng: number;
+    distanceKm: number;
+    formatted: string;
+  }) => {
+    setGpsInput(coords.formatted);
+    setErrorMsg('');
+    setIsLocationVerified(true);
+    setVerifiedHubName(PERUNDURAI_HUB.name);
+    setShowMapPicker(false);
+    showToast(
+      `Pinned location verified (${coords.distanceKm.toFixed(2)} km from ${PERUNDURAI_HUB.name} hub).`,
+      'success'
+    );
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -173,10 +229,10 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
 
         if (res.needsEmailConfirm) {
           setInfoMsg(
-            'Account created. Check your inbox to confirm your email before signing in.'
+            'Account created! Check your inbox if email confirmation is still enabled in Supabase.'
           );
           setAuthMode('login');
-          showToast('Verification email sent!', 'info');
+          showToast('Account created successfully.', 'info');
           return;
         }
 
@@ -331,14 +387,14 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
                       setGpsInput(e.target.value);
                       setIsLocationVerified(false);
                     }}
-                    placeholder="e.g. 11.4568° N, 77.7224° E"
+                    placeholder="e.g. 11.2750° N, 77.5830° E"
                     className="w-full px-3.5 py-2.5 text-xs bg-white border border-[#e5e2e1] rounded-xl text-[#1c1b1b] font-mono focus:border-[#006a3b] outline-hidden"
                   />
 
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={handleVerifyLocation}
+                      onClick={() => handleVerifyLocation()}
                       className="flex-1 py-2 px-3 rounded-xl bg-[#006a3b] hover:bg-[#268451] text-white font-extrabold text-xs shadow-xs cursor-pointer transition-colors"
                     >
                       Verify Delivery Range
@@ -350,15 +406,24 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
                         if (navigator.geolocation) {
                           navigator.geolocation.getCurrentPosition(
                             (pos) => {
-                              const lat = pos.coords.latitude.toFixed(4);
-                              const lng = pos.coords.longitude.toFixed(4);
-                              setGpsInput(`${lat}° N, ${lng}° E`);
-                              handleVerifyLocation();
+                              const formatted = formatGpsCoordinates(
+                                pos.coords.latitude,
+                                pos.coords.longitude
+                              );
+                              setGpsInput(formatted);
+                              handleVerifyLocation(formatted);
                             },
-                            () => handleVerifyLocation()
+                            () => {
+                              setErrorMsg(
+                                'Could not detect your location. Please tap "Pin Location in the Map" to place your pin.'
+                              );
+                            },
+                            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
                           );
                         } else {
-                          handleVerifyLocation();
+                          setErrorMsg(
+                            'Geolocation is not supported in this browser. Please pin your location on the map.'
+                          );
                         }
                       }}
                       className="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-[#006a3b]/30 text-[#006a3b] font-bold text-xs cursor-pointer"
@@ -366,6 +431,15 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
                       Auto-Detect
                     </button>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowMapPicker(true)}
+                    className="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-emerald-50 border border-[#006a3b]/40 text-[#006a3b] font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-xs cursor-pointer transition-colors"
+                  >
+                    <MapPin className="w-4 h-4" />
+                    <span>Pin Location in the Map</span>
+                  </button>
                 </div>
 
                 {isLocationVerified ? (
@@ -673,6 +747,13 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({
           </div>
         </div>
       )}
+
+      <DeliveryZoneMapModal
+        isOpen={showMapPicker}
+        onClose={() => setShowMapPicker(false)}
+        initialCoords={parseGpsCoordinates(gpsInput)}
+        onConfirm={handleMapConfirm}
+      />
     </div>
   );
 };

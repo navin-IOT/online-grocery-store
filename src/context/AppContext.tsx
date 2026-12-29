@@ -540,6 +540,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (data.session && data.user) {
       setUserId(data.user.id);
       await loadUserProfile(data.user.id, data.user.email || '');
+      // Fire-and-forget no-reply registration confirmation email via Supabase Edge Function
+      void supabase.functions
+        .invoke('send-welcome-email', {
+          body: { fullName: fullName.trim() },
+        })
+        .catch(() => {});
       return { ok: true, needsEmailConfirm: false };
     }
 
