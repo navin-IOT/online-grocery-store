@@ -1,0 +1,7 @@
+{
+  "name": "Frutgo web",
+  "description": "A fresh \u0026 vibrant digital farmer\u0027s market web application featuring store navigation, interactive cart and checkout, product details, delivery tracking, and admin \u0026 driver portals.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
